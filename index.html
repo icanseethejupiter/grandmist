@@ -3,96 +3,305 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grandmist</title>
+<title>Grandmist: an AI coach that understands your game</title>
 <meta name="description" content="An AI coach for your own chess games that reasons about the position, and whose statements about the board are checked before you read them.">
 <style>
   :root {
     color-scheme: dark;
-    --bg: #12151b; --surface: #171b22; --line: #2a313d; --line-2: #37404f;
-    --text: #d3d9e1; --text-2: #9ba6b5; --text-3: #788392;
-    --accent: #4d7fcf; --accent-text: #8fb0e6;
-    --font: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
-    --mono: "Cascadia Mono", "Cascadia Code", "JetBrains Mono", Consolas, "Microsoft YaHei UI", monospace;
+    --bg: #0f1217; --bg-2: #12151b; --surface: #171b22; --surface-2: #1e232c; --line: #2a313d; --line-2: #37404f;
+    --text: #e2e7ee; --text-2: #a4afbd; --text-3: #788392;
+    --accent: #4d7fcf; --accent-text: #8fb0e6; --accent-ink: #f4f7fb; --agent: #6f9be0; --good: #63b5a2;
+    --light: #bcc5d0; --dark: #66758a;
+    --font: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", Inter, "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    --mono: "Cascadia Mono", "Cascadia Code", "JetBrains Mono", ui-monospace, Consolas, "Microsoft YaHei UI", monospace;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.7 var(--font); }
-  main { max-width: 760px; margin: 0 auto; padding: 56px 16px 72px; }
-  header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 48px; }
-  .name { font: 600 14px/1 var(--mono); letter-spacing: .32em; text-transform: uppercase; }
-  .lang { font: 13px/1 var(--mono); color: var(--accent-text); background: none; border: 1px solid var(--line-2); border-radius: 2px; padding: 7px 10px; cursor: pointer; }
-  h1 { font-size: clamp(26px, 5vw, 38px); line-height: 1.25; font-weight: 600; margin: 0 0 20px; text-wrap: balance; }
-  h2 { font: 600 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); margin: 48px 0 16px; }
-  :lang(zh) h2, :lang(zh) .name { letter-spacing: .08em; }
-  p { margin: 0 0 16px; color: var(--text-2); }
-  p.lead { color: var(--text); font-size: 18px; }
-  ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-  li { padding: 12px 0 12px 20px; border-bottom: 1px solid var(--line); position: relative; }
-  li::before { content: ""; position: absolute; left: 2px; top: 1.45em; width: 6px; height: 6px; background: var(--accent); }
-  .box { border: 1px solid var(--line-2); background: var(--surface); border-radius: 2px; padding: 20px; }
-  .box p:last-child { margin: 0; }
-  a.try { display: inline-block; margin-top: 4px; padding: 10px 16px; background: var(--accent); color: #f4f7fb; text-decoration: none; border-radius: 2px; }
-  .note { font-size: 13px; color: var(--text-3); }
-  footer { margin-top: 56px; color: var(--text-3); font-size: 13px; }
-  [hidden] { display: none; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.65 var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  a { color: inherit; }
+
+  /* top bar */
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
+  .name { font: 600 13px/1 var(--mono); letter-spacing: .34em; text-transform: uppercase; display: flex; align-items: center; gap: 12px; }
+  .name i { width: 9px; height: 9px; background: var(--accent); display: inline-block; }
+  .lang { font: 12px/1 var(--mono); color: var(--text-2); background: none; border: 1px solid var(--line-2); border-radius: 2px; padding: 8px 11px; cursor: pointer; }
+  .lang:hover { color: var(--text); border-color: var(--text-3); }
+
+  /* hero */
+  .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; align-items: center; padding: 56px 0 88px; }
+  .hero::before { content: ""; position: absolute; right: -180px; top: -60px; width: 760px; height: 760px; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(77, 127, 207, .2), rgba(77, 127, 207, 0)); }
+  .hero > * { position: relative; }
+  .eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent-text); margin: 0 0 22px; }
+  h1 { font-size: clamp(34px, 5.2vw, 58px); line-height: 1.08; letter-spacing: -.02em; font-weight: 600; margin: 0 0 24px; text-wrap: balance; }
+  h1 em { font-style: normal; color: var(--accent-text); }
+  .lead { font-size: 19px; color: var(--text-2); margin: 0 0 32px; max-width: 34em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-block; padding: 13px 22px; border-radius: 2px; text-decoration: none; font-weight: 600; font-size: 15px; border: 1px solid var(--line-2); color: var(--text); transition: background .12s, border-color .12s; }
+  .btn:hover { border-color: var(--text-3); }
+  .btn.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.go:hover { background: #5a8ad8; border-color: #5a8ad8; }
+  .small { font-size: 13px; color: var(--text-3); margin: 18px 0 0; }
+
+  /* the board card */
+  .card { background: var(--surface); border: 1px solid var(--line-2); border-radius: 4px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .45); }
+  .card svg { display: block; width: 100%; height: auto; }
+  .note { padding: 18px 20px 20px; border-top: 1px solid var(--line-2); }
+  .note-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+  .tag { font: 600 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); background: var(--accent); padding: 5px 7px; border-radius: 2px; }
+  .move { font: 600 17px/1.2 var(--mono); }
+  .note p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-2); }
+  .checked { display: flex; align-items: center; gap: 8px; margin-top: 14px; font: 12px/1 var(--mono); color: var(--good); }
+  .checked::before { content: ""; width: 12px; height: 7px; border-left: 2px solid var(--good); border-bottom: 2px solid var(--good); transform: rotate(-45deg) translateY(-2px); }
+  .caption { font-size: 12px; color: var(--text-3); margin: 12px 2px 0; }
+
+  /* sections */
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  .kicker { font: 600 12px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--text-3); margin: 0 0 18px; }
+  h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.2; letter-spacing: -.01em; font-weight: 600; margin: 0 0 18px; text-wrap: balance; max-width: 22em; }
+  .sub { color: var(--text-2); max-width: 44em; margin: 0 0 40px; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .three div { background: var(--bg-2); padding: 28px 24px 30px; }
+  .three b { display: block; font-size: 18px; margin: 14px 0 8px; }
+  .three p { margin: 0; color: var(--text-2); font-size: 15px; }
+  .num { font: 600 12px/1 var(--mono); color: var(--accent-text); letter-spacing: .1em; }
+  .does { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+  .does li { padding: 20px 0 20px 44px; border-top: 1px solid var(--line); position: relative; color: var(--text-2); font-size: 16px; }
+  .does li::before { content: attr(data-n); position: absolute; left: 0; top: 24px; font: 600 12px/1 var(--mono); color: var(--accent-text); }
+  .does li b { color: var(--text); font-weight: 600; }
+  .stand { display: grid; grid-template-columns: 1.2fr .8fr; gap: 48px; align-items: start; }
+  .stand p { color: var(--text-2); margin: 0 0 16px; }
+  .trial { background: var(--surface); border: 1px solid var(--line-2); border-radius: 4px; padding: 26px 24px; }
+  .trial b { display: block; font-size: 18px; margin-bottom: 8px; }
+  .trial p { font-size: 15px; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 56px; color: var(--text-3); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; }
+  footer a { color: var(--text-3); }
+
+  :lang(zh) h1 { letter-spacing: 0; line-height: 1.2; }
+  :lang(zh) .eyebrow, :lang(zh) .kicker { letter-spacing: .08em; }
+
+  @media (max-width: 900px) {
+    .wrap { padding: 0 16px; }
+    .hero { grid-template-columns: 1fr; gap: 40px; padding: 28px 0 64px; }
+    .three, .does, .stand { grid-template-columns: 1fr; }
+    section { padding: 56px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
 </style>
 </head>
 <body>
-<main>
-  <header><span class="name">Grandmist</span><button class="lang" id="sw" type="button">中文</button></header>
-
-  <div id="en">
-    <h1>An AI coach that actually understands your game of chess.</h1>
-    <p class="lead">On their own, AI language models talk about chess fluently and get the board wrong: they misplace pieces, invent moves and explain things that are not there.</p>
-    <p>Grandmist gives the model what it lacks: a board it can see and move the pieces on, what chess engines know about the position, and a check of what it says about the board. With that, the AI works on your game the way a strong player does with a board in front of them: it reads the game, goes to the moments that mattered, tries lines, tests its own ideas, and only then explains, in plain words.</p>
-
-    <h2>What the coach does</h2>
-    <ul>
-      <li>Reviews a whole game you played, at your own level, and picks the few moments that mattered.</li>
-      <li>Explains each of them in plain words: what the move missed, what the better move does, what to take away.</li>
-      <li>Looks for itself: while it works, the board plays the lines it is trying. You watch it think.</li>
-      <li>What the AI states about the board is checked by the program before it is shown.</li>
-      <li>Answers your own questions about any position.</li>
-    </ul>
-
-    <h2>Where it stands</h2>
-    <div class="box">
-      <p>Grandmist is a coaching tool for Windows: not a place to play chess, not a puzzle site, not a general chess program. It is experimental and changes every week.</p>
-      <p>There is no public download yet. A browser trial for a few invited players is being prepared; if you have been invited, your host will send you a code.</p>
-      <p><a class="try" href="https://grandmist.tail947fc0.ts.net/">Open the trial</a></p>
-      <p class="note">An invitation code is needed. The trial runs on the host's own computer, so it is open only at the hours your host tells you.</p>
-    </div>
-    <footer>English, Chinese and Russian.</footer>
+<div class="wrap">
+  <div class="top">
+    <span class="name"><i></i>Grandmist</span>
+    <button class="lang" id="sw" type="button">中文</button>
   </div>
 
-  <div id="zh" lang="zh" hidden>
-    <h1>一位真正看懂你这盘棋的 AI 教练。</h1>
-    <p class="lead">单靠自己，AI 语言模型谈起国际象棋头头是道，棋盘却常常看错：把棋子放错位置，编出不存在的着法，解释并不存在的东西。</p>
-    <p>Grandmist 把模型缺的东西交给它：一块它看得见、能自己摆棋的棋盘，引擎对局面的了解，以及对它关于棋盘的说法的核对。有了这些，AI 就像一位面前摆着棋盘的强手那样研究你的对局：通读全局，找到真正要紧的时刻，试走变化，检验自己的想法，然后才用平实的话讲给你听。</p>
-
-    <h2>教练做什么</h2>
-    <ul>
-      <li>按你自己的水平复盘你下过的一整盘棋，挑出真正要紧的几个时刻。</li>
-      <li>用平实的话讲清每一个：这步棋漏了什么，更好的着法好在哪里，该记住什么。</li>
-      <li>它自己动手看：工作时，棋盘上会走出它正在尝试的变化，你能看着它思考。</li>
-      <li>AI 关于棋盘的说法，在显示给你之前先由程序核对。</li>
-      <li>回答你对任何局面提出的问题。</li>
-    </ul>
-
-    <h2>目前的状态</h2>
-    <div class="box">
-      <p>Grandmist 是一个 Windows 上的教练工具：不是下棋的地方，不是做题网站，也不是通用的国际象棋软件。它还在试验阶段，每周都在变化。</p>
-      <p>目前没有公开下载。面向少数受邀棋友的浏览器试用正在准备中；如果你收到了邀请，邀请你的人会把邀请码发给你。</p>
-      <p><a class="try" href="https://grandmist.tail947fc0.ts.net/">进入试用</a></p>
-      <p class="note">需要邀请码。试用跑在主人自己的电脑上，所以只在主人告诉你的时段开放。</p>
+  <div class="hero">
+    <div>
+      <p class="eyebrow" data-k="eyebrow">AI chess coach · experimental</p>
+      <h1 data-k="h1">An AI coach that <em>actually understands</em> your game.</h1>
+      <p class="lead" data-k="lead">AI language models talk about chess fluently and get the board wrong. Grandmist gives the model a board it can see, what chess engines know, and a check of what it says. Then it explains your own game, in plain words.</p>
+      <div class="actions">
+        <a class="btn go" href="https://grandmist.tail947fc0.ts.net/" data-k="try">Open the trial</a>
+        <a class="btn" href="#how" data-k="more">What it does</a>
+      </div>
+      <p class="small" data-k="small">By invitation: a code is needed. The trial is open at the hours your host tells you.</p>
     </div>
-    <footer>英文、中文、俄文。</footer>
+    <div>
+      <div class="card">
+        <svg viewBox="0 0 360 360" role="img" aria-label="A chess position: White's queen is about to go from b3 to b8">
+          <defs><symbol id="bB" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#000" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke="#fff" stroke-linejoin="miter"/></g></symbol><symbol id="bK" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#000" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M12.5 37c5.5 3.5 14.5 3.5 20 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-2.5-7.5-12-10.5-16-4-3 6 6 10.5 6 10.5v7" fill="#000"/><path d="M20 8h5" stroke-linejoin="miter"/><path d="M32 29.5s8.5-4 6.03-9.65C34.15 14 25 18 22.5 24.5l.01 2.1-.01-2.1C20 18 9.906 14 6.997 19.85c-2.497 5.65 4.853 9 4.853 9M12.5 30c5.5-3 14.5-3 20 0m-20 3.5c5.5-3 14.5-3 20 0m-20 3.5c5.5-3 14.5-3 20 0" stroke="#fff"/></g></symbol><symbol id="bN" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="#000"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill="#000"/><path d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0zm5.433-9.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5z" fill="#fff" stroke="#fff"/><path d="M24.55 10.4l-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34-2.37-4.49-5.79-6.64-9.19-7.16l-.51-.1z" fill="#fff" stroke="none"/></g></symbol><symbol id="bP" viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03C15.41 27.09 11 31.58 11 39.5h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#000" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></symbol><symbol id="bQ" viewBox="0 0 45 45"><g fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g stroke="none"><circle cx="6" cy="12" r="2.75"/><circle cx="14" cy="9" r="2.75"/><circle cx="22.5" cy="8" r="2.75"/><circle cx="31" cy="9" r="2.75"/><circle cx="39" cy="12" r="2.75"/></g><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z" stroke-linecap="butt"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11 38.5a35 35 1 0 0 23 0" fill="none" stroke-linecap="butt"/><path d="M11 29a35 35 1 0 1 23 0M12.5 31.5h20M11.5 34.5a35 35 1 0 0 22 0M10.5 37.5a35 35 1 0 0 24 0" fill="none" stroke="#fff"/></g></symbol><symbol id="bR" viewBox="0 0 45 45"><g fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12.5 32l1.5-2.5h17l1.5 2.5h-20zM12 36v-4h21v4H12z" stroke-linecap="butt"/><path d="M14 29.5v-13h17v13H14z" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z" stroke-linecap="butt"/><path d="M12 35.5h21M13 31.5h19M14 29.5h17M14 16.5h17M11 14h23" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="miter"/></g></symbol><symbol id="wB" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#fff" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke-linejoin="miter"/></g></symbol><symbol id="wK" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#fff" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M12.5 37c5.5 3.5 14.5 3.5 20 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-2.5-7.5-12-10.5-16-4-3 6 6 10.5 6 10.5v7" fill="#fff"/><path d="M12.5 30c5.5-3 14.5-3 20 0m-20 3.5c5.5-3 14.5-3 20 0m-20 3.5c5.5-3 14.5-3 20 0"/></g></symbol><symbol id="wP" viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03C15.41 27.09 11 31.58 11 39.5h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></symbol><symbol id="wQ" viewBox="0 0 45 45"><g fill="#fff" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM24.5 7.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0z"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z" stroke-linecap="butt"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none"/></g></symbol><symbol id="wR" viewBox="0 0 45 45"><g fill="#fff" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5" stroke-linecap="butt"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/><path d="M11 14h23" fill="none" stroke-linejoin="miter"/></g></symbol></defs>
+          <rect x="0" y="0" width="45" height="45" fill="var(--light)"/>
+          <rect x="45" y="0" width="45" height="45" fill="var(--dark)"/>
+          <rect x="90" y="0" width="45" height="45" fill="var(--light)"/>
+          <rect x="135" y="0" width="45" height="45" fill="var(--dark)"/>
+          <rect x="180" y="0" width="45" height="45" fill="var(--light)"/>
+          <rect x="225" y="0" width="45" height="45" fill="var(--dark)"/>
+          <rect x="270" y="0" width="45" height="45" fill="var(--light)"/>
+          <rect x="315" y="0" width="45" height="45" fill="var(--dark)"/>
+          <rect x="0" y="45" width="45" height="45" fill="var(--dark)"/>
+          <rect x="45" y="45" width="45" height="45" fill="var(--light)"/>
+          <rect x="90" y="45" width="45" height="45" fill="var(--dark)"/>
+          <rect x="135" y="45" width="45" height="45" fill="var(--light)"/>
+          <rect x="180" y="45" width="45" height="45" fill="var(--dark)"/>
+          <rect x="225" y="45" width="45" height="45" fill="var(--light)"/>
+          <rect x="270" y="45" width="45" height="45" fill="var(--dark)"/>
+          <rect x="315" y="45" width="45" height="45" fill="var(--light)"/>
+          <rect x="0" y="90" width="45" height="45" fill="var(--light)"/>
+          <rect x="45" y="90" width="45" height="45" fill="var(--dark)"/>
+          <rect x="90" y="90" width="45" height="45" fill="var(--light)"/>
+          <rect x="135" y="90" width="45" height="45" fill="var(--dark)"/>
+          <rect x="180" y="90" width="45" height="45" fill="var(--light)"/>
+          <rect x="225" y="90" width="45" height="45" fill="var(--dark)"/>
+          <rect x="270" y="90" width="45" height="45" fill="var(--light)"/>
+          <rect x="315" y="90" width="45" height="45" fill="var(--dark)"/>
+          <rect x="0" y="135" width="45" height="45" fill="var(--dark)"/>
+          <rect x="45" y="135" width="45" height="45" fill="var(--light)"/>
+          <rect x="90" y="135" width="45" height="45" fill="var(--dark)"/>
+          <rect x="135" y="135" width="45" height="45" fill="var(--light)"/>
+          <rect x="180" y="135" width="45" height="45" fill="var(--dark)"/>
+          <rect x="225" y="135" width="45" height="45" fill="var(--light)"/>
+          <rect x="270" y="135" width="45" height="45" fill="var(--dark)"/>
+          <rect x="315" y="135" width="45" height="45" fill="var(--light)"/>
+          <rect x="0" y="180" width="45" height="45" fill="var(--light)"/>
+          <rect x="45" y="180" width="45" height="45" fill="var(--dark)"/>
+          <rect x="90" y="180" width="45" height="45" fill="var(--light)"/>
+          <rect x="135" y="180" width="45" height="45" fill="var(--dark)"/>
+          <rect x="180" y="180" width="45" height="45" fill="var(--light)"/>
+          <rect x="225" y="180" width="45" height="45" fill="var(--dark)"/>
+          <rect x="270" y="180" width="45" height="45" fill="var(--light)"/>
+          <rect x="315" y="180" width="45" height="45" fill="var(--dark)"/>
+          <rect x="0" y="225" width="45" height="45" fill="var(--dark)"/>
+          <rect x="45" y="225" width="45" height="45" fill="var(--light)"/>
+          <rect x="90" y="225" width="45" height="45" fill="var(--dark)"/>
+          <rect x="135" y="225" width="45" height="45" fill="var(--light)"/>
+          <rect x="180" y="225" width="45" height="45" fill="var(--dark)"/>
+          <rect x="225" y="225" width="45" height="45" fill="var(--light)"/>
+          <rect x="270" y="225" width="45" height="45" fill="var(--dark)"/>
+          <rect x="315" y="225" width="45" height="45" fill="var(--light)"/>
+          <rect x="0" y="270" width="45" height="45" fill="var(--light)"/>
+          <rect x="45" y="270" width="45" height="45" fill="var(--dark)"/>
+          <rect x="90" y="270" width="45" height="45" fill="var(--light)"/>
+          <rect x="135" y="270" width="45" height="45" fill="var(--dark)"/>
+          <rect x="180" y="270" width="45" height="45" fill="var(--light)"/>
+          <rect x="225" y="270" width="45" height="45" fill="var(--dark)"/>
+          <rect x="270" y="270" width="45" height="45" fill="var(--light)"/>
+          <rect x="315" y="270" width="45" height="45" fill="var(--dark)"/>
+          <rect x="0" y="315" width="45" height="45" fill="var(--dark)"/>
+          <rect x="45" y="315" width="45" height="45" fill="var(--light)"/>
+          <rect x="90" y="315" width="45" height="45" fill="var(--dark)"/>
+          <rect x="135" y="315" width="45" height="45" fill="var(--light)"/>
+          <rect x="180" y="315" width="45" height="45" fill="var(--dark)"/>
+          <rect x="225" y="315" width="45" height="45" fill="var(--light)"/>
+          <rect x="270" y="315" width="45" height="45" fill="var(--dark)"/>
+          <rect x="315" y="315" width="45" height="45" fill="var(--light)"/>
+          <rect x="45" y="225" width="45" height="45" fill="rgba(77,127,207,.5)"/>
+          <rect x="45" y="0" width="45" height="45" fill="rgba(77,127,207,.5)"/>
+          <use href="#wK" x="90" y="315" width="45" height="45"/>
+          <use href="#wQ" x="45" y="225" width="45" height="45"/>
+          <use href="#wR" x="135" y="315" width="45" height="45"/>
+          <use href="#wB" x="270" y="135" width="45" height="45"/>
+          <use href="#wP" x="0" y="270" width="45" height="45"/>
+          <use href="#wP" x="45" y="270" width="45" height="45"/>
+          <use href="#wP" x="90" y="270" width="45" height="45"/>
+          <use href="#wP" x="180" y="180" width="45" height="45"/>
+          <use href="#wP" x="225" y="270" width="45" height="45"/>
+          <use href="#wP" x="270" y="270" width="45" height="45"/>
+          <use href="#wP" x="315" y="270" width="45" height="45"/>
+          <use href="#bK" x="180" y="0" width="45" height="45"/>
+          <use href="#bQ" x="180" y="90" width="45" height="45"/>
+          <use href="#bN" x="135" y="45" width="45" height="45"/>
+          <use href="#bB" x="225" y="0" width="45" height="45"/>
+          <use href="#bR" x="315" y="0" width="45" height="45"/>
+          <use href="#bP" x="0" y="45" width="45" height="45"/>
+          <use href="#bP" x="180" y="135" width="45" height="45"/>
+          <use href="#bP" x="225" y="45" width="45" height="45"/>
+          <use href="#bP" x="270" y="45" width="45" height="45"/>
+          <use href="#bP" x="315" y="45" width="45" height="45"/>
+          <line x1="67.5" y1="229.0" x2="67.5" y2="40.0" stroke="var(--agent)" stroke-width="7" stroke-linecap="round" opacity=".92"/>
+          <polygon points="67.5,16.0 54.5,42.0 80.5,42.0" fill="var(--agent)" opacity=".92"/>
+        </svg>
+        <div class="note">
+          <div class="note-head"><span class="tag">Merz</span><span class="move">16. Qb8+!</span></div>
+          <p data-k="note">The queen gives itself up on b8. Black has one legal reply, 16...Nxb8, and that takes the knight away from d7. Then 17. Rd8 is mate: the bishop on g5 guards the rook, and the king has no square.</p>
+          <div class="checked" data-k="checked">checked against the board</div>
+        </div>
+      </div>
+      <p class="caption" data-k="caption">An illustration of a coach's note, on a famous game from Paris, 1858.</p>
+    </div>
   </div>
-</main>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <p class="kicker" data-k="k1">The idea</p>
+    <h2 data-k="h2a">A strong model, given what it lacks.</h2>
+    <p class="sub" data-k="suba">On their own, language models misplace pieces, invent moves and explain things that are not there. With these three things, the AI works on your game the way a strong player does with a board in front of them: it reads the game, goes to the moments that mattered, tries lines, tests its own ideas, and only then explains.</p>
+    <div class="three">
+      <div><span class="num">01</span><b data-k="t1">A board it can see</b><p data-k="p1">The model looks at the position and moves the pieces itself, instead of imagining them.</p></div>
+      <div><span class="num">02</span><b data-k="t2">What engines know</b><p data-k="p2">It can ask chess engines about the position, and reasons about the answer instead of repeating numbers.</p></div>
+      <div><span class="num">03</span><b data-k="t3">A check of what it says</b><p data-k="p3">What the AI states about the board is checked by the program before it is shown to you.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker" data-k="k2">What the coach does</p>
+    <h2 data-k="h2b">Your own game, told like a coach at the board.</h2>
+    <ul class="does">
+      <li data-n="01" data-k="d1"><b>Reviews a whole game you played</b>, at your own level, and picks the few moments that mattered.</li>
+      <li data-n="02" data-k="d2"><b>Explains each of them in plain words</b>: what the move missed, what the better move does, what to take away.</li>
+      <li data-n="03" data-k="d3"><b>Looks for itself.</b> While it works, the board plays the lines it is trying. You watch it think.</li>
+      <li data-n="04" data-k="d4"><b>Answers your own questions</b> about any position.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stand">
+    <div>
+      <p class="kicker" data-k="k3">Where it stands</p>
+      <h2 data-k="h2c">Experimental, and changing every week.</h2>
+      <p data-k="s1">Grandmist is a coaching tool for Windows: not a place to play chess, not a puzzle site, not a general chess program.</p>
+      <p data-k="s2">There is no public download yet. English, Chinese and Russian.</p>
+    </div>
+    <div class="trial">
+      <b data-k="tb">Browser trial, by invitation</b>
+      <p data-k="tp">A few invited players can try the coach in a browser. It runs on the host's own computer, so it is open only at the hours your host tells you.</p>
+      <a class="btn go" href="https://grandmist.tail947fc0.ts.net/" data-k="try">Open the trial</a>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <span>Grandmist</span>
+    <span data-k="credit">Chess pieces by Colin M.L. Burnett, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</span>
+  </footer>
+</div>
+
 <script>
-  const en = document.getElementById('en'), zh = document.getElementById('zh'), sw = document.getElementById('sw');
-  function show(z) { en.hidden = z; zh.hidden = !z; sw.textContent = z ? 'English' : '中文'; document.documentElement.lang = z ? 'zh' : 'en'; }
-  sw.onclick = () => show(zh.hidden);
-  show((navigator.language || '').toLowerCase().startsWith('zh'));
+  const ZH = {
+    eyebrow: 'AI 国际象棋教练 · 试验阶段',
+    h1: '一位<em>真正看懂</em>你这盘棋的 AI 教练。',
+    lead: 'AI 语言模型谈起国际象棋头头是道，棋盘却常常看错。Grandmist 给模型一块它看得见的棋盘、引擎对局面的了解，以及对它说法的核对。然后它用平实的话，讲你自己的对局。',
+    try: '进入试用', more: '它做什么',
+    small: '邀请制：需要邀请码。试用只在主人告诉你的时段开放。',
+    note: '后在 b8 送给对方。黑方只有一步合法应着 16...Nxb8，这样马就离开了 d7。接着 17. Rd8 将死：g5 的象保护着车，王无处可逃。',
+    checked: '已对照棋盘核对',
+    caption: '教练讲解的示意图，取自 1858 年巴黎的一盘名局。',
+    k1: '思路', h2a: '把强模型缺的东西交给它。',
+    suba: '单靠自己，语言模型会把棋子放错位置、编出不存在的着法、解释并不存在的东西。有了这三样，AI 就像一位面前摆着棋盘的强手那样研究你的对局：通读全局，找到真正要紧的时刻，试走变化，检验自己的想法，然后才开口讲。',
+    t1: '一块它看得见的棋盘', p1: '模型自己看局面、自己摆棋，而不是凭空想象。',
+    t2: '引擎知道的东西', p2: '它可以向引擎询问局面，然后对答案进行推理，而不是复述数字。',
+    t3: '对它说法的核对', p3: 'AI 关于棋盘的说法，在显示给你之前先由程序核对。',
+    k2: '教练做什么', h2b: '你自己的对局，像教练坐在棋盘前那样讲。',
+    d1: '<b>复盘你下过的一整盘棋</b>，按你自己的水平，挑出真正要紧的几个时刻。',
+    d2: '<b>用平实的话讲清每一个</b>：这步棋漏了什么，更好的着法好在哪里，该记住什么。',
+    d3: '<b>它自己动手看。</b>工作时，棋盘上会走出它正在尝试的变化，你能看着它思考。',
+    d4: '<b>回答你提出的问题</b>，任何局面都可以问。',
+    k3: '目前的状态', h2c: '试验阶段，每周都在变化。',
+    s1: 'Grandmist 是一个 Windows 上的教练工具：不是下棋的地方，不是做题网站，也不是通用的国际象棋软件。',
+    s2: '目前没有公开下载。支持英文、中文、俄文。',
+    tb: '浏览器试用（邀请制）',
+    tp: '少数受邀棋友可以在浏览器里试用教练。它跑在主人自己的电脑上，所以只在主人告诉你的时段开放。',
+    credit: '棋子图形作者 Colin M.L. Burnett，<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>。',
+  };
+  const EN = {};
+  for (const el of document.querySelectorAll('[data-k]')) EN[el.dataset.k] = EN[el.dataset.k] || el.innerHTML;
+  const sw = document.getElementById('sw');
+  let zh = false;
+  function show(z) {
+    zh = z;
+    for (const el of document.querySelectorAll('[data-k]')) el.innerHTML = (z ? ZH : EN)[el.dataset.k];
+    sw.textContent = z ? 'English' : '中文';
+    document.documentElement.lang = z ? 'zh' : 'en';
+    try { localStorage.setItem('grandmist-lang', z ? 'zh' : 'en'); } catch (e) { /* storage blocked */ }
+  }
+  sw.onclick = () => show(!zh);
+  try { if (localStorage.getItem('grandmist-lang') === 'zh') show(true); } catch (e) { /* English */ }
 </script>
 </body>
 </html>
