@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grandmist</title>
+<meta name="description" content="An AI coach for your own chess games that reasons about the position, and whose statements about the board are checked before you read them.">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #12151b; --surface: #171b22; --line: #2a313d; --line-2: #37404f;
+    --text: #d3d9e1; --text-2: #9ba6b5; --text-3: #788392;
+    --accent: #4d7fcf; --accent-text: #8fb0e6;
+    --font: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    --mono: "Cascadia Mono", "Cascadia Code", "JetBrains Mono", Consolas, "Microsoft YaHei UI", monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.7 var(--font); }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 16px 72px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 48px; }
+  .name { font: 600 14px/1 var(--mono); letter-spacing: .32em; text-transform: uppercase; }
+  .lang { font: 13px/1 var(--mono); color: var(--accent-text); background: none; border: 1px solid var(--line-2); border-radius: 2px; padding: 7px 10px; cursor: pointer; }
+  h1 { font-size: clamp(26px, 5vw, 38px); line-height: 1.25; font-weight: 600; margin: 0 0 20px; text-wrap: balance; }
+  h2 { font: 600 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); margin: 48px 0 16px; }
+  :lang(zh) h2, :lang(zh) .name { letter-spacing: .08em; }
+  p { margin: 0 0 16px; color: var(--text-2); }
+  p.lead { color: var(--text); font-size: 18px; }
+  ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  li { padding: 12px 0 12px 20px; border-bottom: 1px solid var(--line); position: relative; }
+  li::before { content: ""; position: absolute; left: 2px; top: 1.45em; width: 6px; height: 6px; background: var(--accent); }
+  .box { border: 1px solid var(--line-2); background: var(--surface); border-radius: 2px; padding: 20px; }
+  .box p:last-child { margin: 0; }
+  footer { margin-top: 56px; color: var(--text-3); font-size: 13px; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header><span class="name">Grandmist</span><button class="lang" id="sw" type="button">中文</button></header>
+
+  <div id="en">
+    <h1>An AI coach that actually understands your game of chess.</h1>
+    <p class="lead">On their own, AI language models talk about chess fluently and get the board wrong: they misplace pieces, invent moves and explain things that are not there.</p>
+    <p>Grandmist gives the model what it lacks: a board it can see and move the pieces on, what chess engines know about the position, and a check of what it says about the board. With that, the AI works on your game the way a strong player does with a board in front of them: it reads the game, goes to the moments that mattered, tries lines, tests its own ideas, and only then explains, in plain words.</p>
+
+    <h2>What the coach does</h2>
+    <ul>
+      <li>Reviews a whole game you played, at your own level, and picks the few moments that mattered.</li>
+      <li>Explains each of them in plain words: what the move missed, what the better move does, what to take away.</li>
+      <li>Looks for itself: while it works, the board plays the lines it is trying. You watch it think.</li>
+      <li>What the AI states about the board is checked by the program before it is shown.</li>
+      <li>Answers your own questions about any position.</li>
+    </ul>
+
+    <h2>Where it stands</h2>
+    <div class="box">
+      <p>Grandmist is a coaching tool for Windows: not a place to play chess, not a puzzle site, not a general chess program. It is experimental and changes every week.</p>
+      <p>There is no public download yet. A browser trial for a few invited players is being prepared; if you have been invited, your host will send you the address and a code.</p>
+    </div>
+    <footer>English, Chinese and Russian.</footer>
+  </div>
+
+  <div id="zh" lang="zh" hidden>
+    <h1>一位真正看懂你这盘棋的 AI 教练。</h1>
+    <p class="lead">单靠自己，AI 语言模型谈起国际象棋头头是道，棋盘却常常看错：把棋子放错位置，编出不存在的着法，解释并不存在的东西。</p>
+    <p>Grandmist 把模型缺的东西交给它：一块它看得见、能自己摆棋的棋盘，引擎对局面的了解，以及对它关于棋盘的说法的核对。有了这些，AI 就像一位面前摆着棋盘的强手那样研究你的对局：通读全局，找到真正要紧的时刻，试走变化，检验自己的想法，然后才用平实的话讲给你听。</p>
+
+    <h2>教练做什么</h2>
+    <ul>
+      <li>按你自己的水平复盘你下过的一整盘棋，挑出真正要紧的几个时刻。</li>
+      <li>用平实的话讲清每一个：这步棋漏了什么，更好的着法好在哪里，该记住什么。</li>
+      <li>它自己动手看：工作时，棋盘上会走出它正在尝试的变化，你能看着它思考。</li>
+      <li>AI 关于棋盘的说法，在显示给你之前先由程序核对。</li>
+      <li>回答你对任何局面提出的问题。</li>
+    </ul>
+
+    <h2>目前的状态</h2>
+    <div class="box">
+      <p>Grandmist 是一个 Windows 上的教练工具：不是下棋的地方，不是做题网站，也不是通用的国际象棋软件。它还在试验阶段，每周都在变化。</p>
+      <p>目前没有公开下载。面向少数受邀棋友的浏览器试用正在准备中；如果你收到了邀请，邀请你的人会把地址和邀请码发给你。</p>
+    </div>
+    <footer>英文、中文、俄文。</footer>
+  </div>
+</main>
+<script>
+  const en = document.getElementById('en'), zh = document.getElementById('zh'), sw = document.getElementById('sw');
+  function show(z) { en.hidden = z; zh.hidden = !z; sw.textContent = z ? 'English' : '中文'; document.documentElement.lang = z ? 'zh' : 'en'; }
+  sw.onclick = () => show(zh.hidden);
+  show((navigator.language || '').toLowerCase().startsWith('zh'));
+</script>
+</body>
+</html>
