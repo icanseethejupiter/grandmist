@@ -64,6 +64,8 @@
 
   /* sections */
   section { padding: 72px 0; border-top: 1px solid var(--line); }
+  .shot { display: block; border: 1px solid var(--line-2); border-radius: 4px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .45); }
+  .shot img { display: block; width: 100%; height: auto; }
   .kicker { font: 600 12px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--text-2); margin: 0 0 18px; }
   h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.2; letter-spacing: -.01em; font-weight: 600; margin: 0 0 32px; text-wrap: balance; max-width: 22em; }
   .sub { color: var(--text-2); max-width: 44em; margin: 0 0 40px; }
@@ -219,6 +221,15 @@
   </div>
 </div>
 
+<section>
+  <div class="wrap">
+    <p class="kicker" data-k="k0">The program</p>
+    <h2 data-k="h2s">A game, told move by move.</h2>
+    <a class="shot" href="shot.jpg"><img src="shot.jpg" width="1494" height="765" loading="lazy" alt="Grandmist: a chess board with arrows on the left, the coach's words on the right"></a>
+    <p class="caption" data-k="shotcap">The real program. Click a paragraph and the board shows it; press Listen and the coach reads while the pieces move.</p>
+  </div>
+</section>
+
 <section id="how">
   <div class="wrap">
     <p class="kicker" data-k="k1">The idea</p>
@@ -277,6 +288,8 @@
     note: '后在 b8 送给对方。黑方只有一步合法应着 16...Nxb8，这样马就离开了 d7。接着 17. Rd8 将死：g5 的象保护着车，王无处可逃。',
     checked: '已对照棋盘核对',
     caption: '示意图。巴黎，1858 年。',
+    k0: '程序', h2s: '一盘棋，一步一步讲给你听。',
+    shotcap: '真实的程序画面。点一段话，棋盘就摆出来；按“朗读”，教练一边念，棋子一边走。',
     k1: '思路', h2a: '把强模型缺的东西交给它。',
     t1: '一块它看得见的棋盘', p1: '它自己看局面，自己摆棋。',
     t2: '引擎知道的东西', p2: '它向引擎提问，再对答案推理。',
