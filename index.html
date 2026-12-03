@@ -83,6 +83,11 @@
   .trial { background: var(--surface); border: 1px solid var(--line-2); border-radius: 4px; padding: 26px 24px; }
   .trial b { display: block; font-size: 18px; margin-bottom: 8px; }
   .trial p { font-size: 15px; }
+  .door, .trial p.door { display: inline-flex; align-items: center; gap: 8px; min-height: 1.65em; font: 13px/1.4 var(--mono); color: var(--text-3); }
+  .trial p.door { display: flex; }
+  .door:empty { visibility: hidden; }
+  .door::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); flex: none; }
+  .door.open, .trial p.door.open { color: var(--good); } .door.open::before { background: var(--good); }
   footer { border-top: 1px solid var(--line); padding: 28px 0 56px; color: var(--text-3); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; }
   footer a { color: var(--text-3); }
 
@@ -114,7 +119,7 @@
         <a class="btn go" href="https://grandmist.tail947fc0.ts.net/" data-k="try">Open the trial</a>
         <a class="btn" href="#how" data-k="more">What it does</a>
       </div>
-      <p class="small" data-k="small">By invitation.</p>
+      <p class="small"><span data-k="small">By invitation.</span> <span class="door"></span></p>
     </div>
     <div>
       <div class="card">
@@ -266,6 +271,7 @@
     <div class="trial">
       <b data-k="tb">Browser trial, by invitation</b>
       <p data-k="tp">It runs on the host's own computer: open at the hours your host tells you.</p>
+      <p class="door" role="status"></p>
       <a class="btn go" href="https://grandmist.tail947fc0.ts.net/" data-k="try">Open the trial</a>
     </div>
   </div>
@@ -304,6 +310,7 @@
     s2: '暂无公开下载。英文、中文、俄文。',
     tb: '浏览器试用（邀请制）',
     tp: '它跑在主人自己的电脑上：只在主人告诉你的时段开放。',
+    door_open: '现在开着', door_shut: '现在关着',
     credit: '棋子图形作者 Colin M.L. Burnett，<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>。',
   };
   const EN = {};
@@ -319,6 +326,23 @@
   }
   sw.onclick = () => show(!zh);
   try { if (localStorage.getItem('grandmist-lang') === 'zh') show(true); } catch (e) { /* English */ }
+  // Is the trial's door open right now? The host's computer answers only while the trial runs: a shut door is said
+  // here in words, where a visitor would otherwise meet a browser's error page.
+  EN.door_open = 'open now'; EN.door_shut = 'shut right now';
+  (async () => {
+    let open = false;
+    try {
+      const stop = new AbortController();
+      setTimeout(() => stop.abort(), 7000);
+      await fetch(document.querySelector('.trial a.go').href, { mode: 'no-cors', cache: 'no-store', signal: stop.signal });
+      open = true;
+    } catch (e) { /* no answer: shut */ }
+    for (const door of document.querySelectorAll('.door')) {
+      door.dataset.k = open ? 'door_open' : 'door_shut';
+      door.classList.toggle('open', open);
+      door.innerHTML = (zh ? ZH : EN)[door.dataset.k];
+    }
+  })();
 </script>
 </body>
 </html>
