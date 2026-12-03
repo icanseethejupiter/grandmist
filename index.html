@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grandmist: an AI coach that understands your game</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2312151b'/%3E%3Cpath d='M7 17V7h10M47 7h10v10M57 47v10H47M17 57H7V47' fill='none' stroke='%23e2e7ee' stroke-width='4.5' stroke-linecap='square'/%3E%3Cpath d='M20 15h6v5h4v-5h4v5h4v-5h6v12H20zM23 27h18l2 20H21zM18 47h28v6H18z' fill='%23e2e7ee'/%3E%3Crect x='29' y='32' width='6' height='8' fill='%234d7fcf'/%3E%3C/svg%3E">
 <meta name="description" content="An AI coach for your own chess games that reasons about the position, and whose statements about the board are checked before you read them.">
 <style>
   :root {
@@ -24,7 +25,8 @@
   /* top bar */
   .top { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
   .name { font: 600 13px/1 var(--mono); letter-spacing: .34em; text-transform: uppercase; display: flex; align-items: center; gap: 12px; }
-  .name i { width: 9px; height: 9px; background: var(--accent); display: inline-block; }
+  .name svg { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--text); stroke-width: 4.5; stroke-linecap: square; }
+  .name svg .s1 { fill: var(--text); stroke: none; } .name svg .s2 { fill: var(--accent); stroke: none; }
   .lang { font: 12px/1 var(--mono); color: var(--text-2); background: none; border: 1px solid var(--line-2); border-radius: 2px; padding: 8px 11px; cursor: pointer; }
   .lang:hover { color: var(--text); border-color: var(--text-3); }
 
@@ -59,7 +61,7 @@
   /* sections */
   section { padding: 72px 0; border-top: 1px solid var(--line); }
   .kicker { font: 600 12px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--text-3); margin: 0 0 18px; }
-  h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.2; letter-spacing: -.01em; font-weight: 600; margin: 0 0 18px; text-wrap: balance; max-width: 22em; }
+  h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.2; letter-spacing: -.01em; font-weight: 600; margin: 0 0 32px; text-wrap: balance; max-width: 22em; }
   .sub { color: var(--text-2); max-width: 44em; margin: 0 0 40px; }
   .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
   .three div { background: var(--bg-2); padding: 28px 24px 30px; }
@@ -93,7 +95,7 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <span class="name"><i></i>Grandmist</span>
+    <span class="name"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 17V7h10M47 7h10v10M57 47v10H47M17 57H7V47"/><path class="s1" d="M20 15h6v5h4v-5h4v5h4v-5h6v12H20zM23 27h18l2 20H21zM18 47h28v6H18z"/><rect class="s2" x="29" y="32" width="6" height="8"/></svg>Grandmist</span>
     <button class="lang" id="sw" type="button">中文</button>
   </div>
 
@@ -101,12 +103,12 @@
     <div>
       <p class="eyebrow" data-k="eyebrow">AI chess coach · experimental</p>
       <h1 data-k="h1">An AI coach that <em>actually understands</em> your game.</h1>
-      <p class="lead" data-k="lead">AI language models talk about chess fluently and get the board wrong. Grandmist gives the model a board it can see, what chess engines know, and a check of what it says. Then it explains your own game, in plain words.</p>
+      <p class="lead" data-k="lead">It reads your own game the way a strong player does, then explains it in plain words.</p>
       <div class="actions">
         <a class="btn go" href="https://grandmist.tail947fc0.ts.net/" data-k="try">Open the trial</a>
         <a class="btn" href="#how" data-k="more">What it does</a>
       </div>
-      <p class="small" data-k="small">By invitation: a code is needed. The trial is open at the hours your host tells you.</p>
+      <p class="small" data-k="small">By invitation.</p>
     </div>
     <div>
       <div class="card">
@@ -208,7 +210,7 @@
           <div class="checked" data-k="checked">checked against the board</div>
         </div>
       </div>
-      <p class="caption" data-k="caption">An illustration of a coach's note, on a famous game from Paris, 1858.</p>
+      <p class="caption" data-k="caption">Illustration. Paris, 1858.</p>
     </div>
   </div>
 </div>
@@ -217,11 +219,10 @@
   <div class="wrap">
     <p class="kicker" data-k="k1">The idea</p>
     <h2 data-k="h2a">A strong model, given what it lacks.</h2>
-    <p class="sub" data-k="suba">On their own, language models misplace pieces, invent moves and explain things that are not there. With these three things, the AI works on your game the way a strong player does with a board in front of them: it reads the game, goes to the moments that mattered, tries lines, tests its own ideas, and only then explains.</p>
     <div class="three">
-      <div><span class="num">01</span><b data-k="t1">A board it can see</b><p data-k="p1">The model looks at the position and moves the pieces itself, instead of imagining them.</p></div>
-      <div><span class="num">02</span><b data-k="t2">What engines know</b><p data-k="p2">It can ask chess engines about the position, and reasons about the answer instead of repeating numbers.</p></div>
-      <div><span class="num">03</span><b data-k="t3">A check of what it says</b><p data-k="p3">What the AI states about the board is checked by the program before it is shown to you.</p></div>
+      <div><span class="num">01</span><b data-k="t1">A board it can see</b><p data-k="p1">It looks at the position and moves the pieces itself.</p></div>
+      <div><span class="num">02</span><b data-k="t2">What engines know</b><p data-k="p2">It asks the engines, then reasons about the answer.</p></div>
+      <div><span class="num">03</span><b data-k="t3">A check</b><p data-k="p3">What it says about the board is checked before you read it.</p></div>
     </div>
   </div>
 </section>
@@ -231,10 +232,10 @@
     <p class="kicker" data-k="k2">What the coach does</p>
     <h2 data-k="h2b">Your own game, told like a coach at the board.</h2>
     <ul class="does">
-      <li data-n="01" data-k="d1"><b>Reviews a whole game you played</b>, at your own level, and picks the few moments that mattered.</li>
-      <li data-n="02" data-k="d2"><b>Explains each of them in plain words</b>: what the move missed, what the better move does, what to take away.</li>
-      <li data-n="03" data-k="d3"><b>Looks for itself.</b> While it works, the board plays the lines it is trying. You watch it think.</li>
-      <li data-n="04" data-k="d4"><b>Answers your own questions</b> about any position.</li>
+      <li data-n="01" data-k="d1"><b>Reviews your whole game</b>, at your level.</li>
+      <li data-n="02" data-k="d2"><b>Explains the few moments that mattered</b>, in plain words.</li>
+      <li data-n="03" data-k="d3"><b>Looks for itself</b>: the board plays the lines it tries.</li>
+      <li data-n="04" data-k="d4"><b>Answers your questions</b> about any position.</li>
     </ul>
   </div>
 </section>
@@ -243,13 +244,13 @@
   <div class="wrap stand">
     <div>
       <p class="kicker" data-k="k3">Where it stands</p>
-      <h2 data-k="h2c">Experimental, and changing every week.</h2>
-      <p data-k="s1">Grandmist is a coaching tool for Windows: not a place to play chess, not a puzzle site, not a general chess program.</p>
-      <p data-k="s2">There is no public download yet. English, Chinese and Russian.</p>
+      <h2 data-k="h2c">Experimental.</h2>
+      <p data-k="s1">A coaching tool. Not a place to play, not a puzzle site.</p>
+      <p data-k="s2">No public download yet. English, Chinese, Russian.</p>
     </div>
     <div class="trial">
       <b data-k="tb">Browser trial, by invitation</b>
-      <p data-k="tp">A few invited players can try the coach in a browser. It runs on the host's own computer, so it is open only at the hours your host tells you.</p>
+      <p data-k="tp">It runs on the host's own computer: open at the hours your host tells you.</p>
       <a class="btn go" href="https://grandmist.tail947fc0.ts.net/" data-k="try">Open the trial</a>
     </div>
   </div>
@@ -266,27 +267,26 @@
   const ZH = {
     eyebrow: 'AI 国际象棋教练 · 试验阶段',
     h1: '一位<em>真正看懂</em>你这盘棋的 AI 教练。',
-    lead: 'AI 语言模型谈起国际象棋头头是道，棋盘却常常看错。Grandmist 给模型一块它看得见的棋盘、引擎对局面的了解，以及对它说法的核对。然后它用平实的话，讲你自己的对局。',
+    lead: '它像强手那样读你自己的对局，然后用平实的话讲给你听。',
     try: '进入试用', more: '它做什么',
-    small: '邀请制：需要邀请码。试用只在主人告诉你的时段开放。',
+    small: '邀请制。',
     note: '后在 b8 送给对方。黑方只有一步合法应着 16...Nxb8，这样马就离开了 d7。接着 17. Rd8 将死：g5 的象保护着车，王无处可逃。',
     checked: '已对照棋盘核对',
-    caption: '教练讲解的示意图，取自 1858 年巴黎的一盘名局。',
+    caption: '示意图。巴黎，1858 年。',
     k1: '思路', h2a: '把强模型缺的东西交给它。',
-    suba: '单靠自己，语言模型会把棋子放错位置、编出不存在的着法、解释并不存在的东西。有了这三样，AI 就像一位面前摆着棋盘的强手那样研究你的对局：通读全局，找到真正要紧的时刻，试走变化，检验自己的想法，然后才开口讲。',
-    t1: '一块它看得见的棋盘', p1: '模型自己看局面、自己摆棋，而不是凭空想象。',
-    t2: '引擎知道的东西', p2: '它可以向引擎询问局面，然后对答案进行推理，而不是复述数字。',
-    t3: '对它说法的核对', p3: 'AI 关于棋盘的说法，在显示给你之前先由程序核对。',
+    t1: '一块它看得见的棋盘', p1: '它自己看局面，自己摆棋。',
+    t2: '引擎知道的东西', p2: '它向引擎提问，再对答案推理。',
+    t3: '一道核对', p3: '它关于棋盘的说法，先核对，再给你看。',
     k2: '教练做什么', h2b: '你自己的对局，像教练坐在棋盘前那样讲。',
-    d1: '<b>复盘你下过的一整盘棋</b>，按你自己的水平，挑出真正要紧的几个时刻。',
-    d2: '<b>用平实的话讲清每一个</b>：这步棋漏了什么，更好的着法好在哪里，该记住什么。',
-    d3: '<b>它自己动手看。</b>工作时，棋盘上会走出它正在尝试的变化，你能看着它思考。',
-    d4: '<b>回答你提出的问题</b>，任何局面都可以问。',
-    k3: '目前的状态', h2c: '试验阶段，每周都在变化。',
-    s1: 'Grandmist 是一个 Windows 上的教练工具：不是下棋的地方，不是做题网站，也不是通用的国际象棋软件。',
-    s2: '目前没有公开下载。支持英文、中文、俄文。',
+    d1: '<b>复盘你的一整盘棋</b>，按你的水平。',
+    d2: '<b>讲清真正要紧的几个时刻</b>，用平实的话。',
+    d3: '<b>自己动手看</b>：棋盘上走出它在试的变化。',
+    d4: '<b>回答你的问题</b>，任何局面都可以问。',
+    k3: '目前的状态', h2c: '试验阶段。',
+    s1: '教练工具。不是下棋的地方，也不是做题网站。',
+    s2: '暂无公开下载。英文、中文、俄文。',
     tb: '浏览器试用（邀请制）',
-    tp: '少数受邀棋友可以在浏览器里试用教练。它跑在主人自己的电脑上，所以只在主人告诉你的时段开放。',
+    tp: '它跑在主人自己的电脑上：只在主人告诉你的时段开放。',
     credit: '棋子图形作者 Colin M.L. Burnett，<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>。',
   };
   const EN = {};
