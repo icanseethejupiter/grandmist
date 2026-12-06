@@ -33,10 +33,8 @@
   .name { font: 600 17px/1 var(--head); letter-spacing: .22em; text-transform: uppercase; display: flex; align-items: center; gap: 12px; }
   .name svg { width: 34px; height: 34px; flex: none; fill: none; stroke: var(--ink); stroke-width: 4.5; stroke-linecap: square; }
   .name svg .s1 { fill: var(--ink); stroke: none; } .name svg .s2 { fill: var(--accent); stroke: none; }
-  .langs { display: flex; gap: 6px; }
-  .lang { font: 15px/1 var(--font); color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 6px; min-height: 36px; padding: 0 12px; cursor: pointer; }
-  .lang:hover { background: var(--panel); }
-  .lang[aria-pressed="true"] { background: var(--deep); border-color: var(--ink); }
+  .langsel { font: 15px/1 var(--font); color: var(--ink); background: var(--deep); border: 1px solid var(--line); border-radius: 6px; min-height: 36px; padding: 0 10px; cursor: pointer; }
+  .langsel:hover { background: var(--panel); }
 
   /* hero */
   /* The words start at the top of the board, not at the middle of the tall card: on a laptop's low screen the
@@ -52,7 +50,7 @@
     border: 1px solid var(--line); color: var(--link); background: transparent; transition: background .12s, border-color .12s, transform .12s; }
   .btn:hover { border-color: var(--ink); background: var(--panel); }
   .btn:active { transform: translateY(1px); }
-  .btn:focus-visible, .lang:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+  .btn:focus-visible, .langsel:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
   .btn.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .btn.go::after { content: "\2192"; font-weight: 400; }
   .btn.go:hover { background: #a9c6f5; border-color: #a9c6f5; }
@@ -122,7 +120,7 @@
 <div class="wrap">
   <div class="top">
     <span class="name"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 17V7h10M47 7h10v10M57 47v10H47M17 57H7V47"/><path class="s1" d="M20 15h6v5h4v-5h4v5h4v-5h6v12H20zM23 27h18l2 20H21zM18 47h28v6H18z"/><rect class="s2" x="29" y="32" width="6" height="8"/></svg>Grandmist</span>
-    <div class="langs" role="group" aria-label="Language"><button class="lang" type="button" data-lang="en" lang="en" aria-pressed="true">English</button><button class="lang" type="button" data-lang="zh" lang="zh" aria-pressed="false">中文</button><button class="lang" type="button" data-lang="ru" lang="ru" aria-pressed="false">Русский</button></div>
+    <select class="langsel" aria-label="Language"><option value="en" lang="en">English</option><option value="zh" lang="zh">中文</option><option value="ru" lang="ru">Русский</option></select>
   </div>
 
   <div class="hero">
@@ -286,7 +284,7 @@
       <p class="kicker" data-k="k3">Where it stands</p>
       <h2 data-k="h2c">Experimental.</h2>
       <p data-k="s1">A coaching tool. Not a place to play, not a puzzle site.</p>
-      <p data-k="s2">No public download yet. English, Chinese, Russian.</p>
+      <p data-k="s2">No public download yet.</p>
     </div>
     <div class="trial">
       <b data-k="tb">Browser trial, by invitation</b>
@@ -309,35 +307,35 @@
   // has all three (the picture of the program too); a text missing in one would show as English, never as nothing.
   const TEXT = {
     zh: {
-      title: 'Grandmist：真正看懂你这盘棋的 AI 教练',
-      eyebrow: 'AI 国际象棋教练 · 试验阶段',
-      h1: '一位<em>真正看懂</em>你这盘棋的 AI 教练。',
-      lead: '它的教练 Merz 像强手那样读你自己的对局，然后用平实的话讲给你听。',
-      try: '进入试用', more: '它做什么',
-      small: '邀请制。',
-      note: '15. Bc4 躲象很自然，但次序上有个讲究：先 15. fxe5。黑方不能去吃象：15... Nxb3 16. Be3!!，象带着攻后的先手让开，e5 兵又打着 f6 马，黑方顾不过来。你先退象，黑方 15... Nfd7 把马调过来，守住了 e5，这时再吃就不成立了。',
+      title: 'Grandmist：真正看得懂你这盘棋的 AI 教练',
+      eyebrow: 'AI 国际象棋教练 · 内测中',
+      h1: '真正<em>看得懂</em>你这盘棋的 AI 教练。',
+      lead: '它叫 Merz。它像高手一样把你的对局从头看一遍，再用大白话讲给你听。',
+      try: '进入试用', more: '了解更多',
+      small: '凭邀请码试用。',
+      note: '15. Bc4 退象看着很自然，但这一步的次序是关键：应该先走 15. fxe5。黑方要是吃象 15...Nxb3，就有 16. Be3!!，象让开的同时打后，e5 兵又顶着 f6 马，黑方两头顾不过来。你先退了象，黑方就有了 15...Nfd7，马回来守住 e5，再吃就不成立了。',
       conf: '把握：高',
-      caption: '出自 Merz 对一盘真实对局的讲评。下面是程序本身，棋盘上摆的就是这条变化。',
+      caption: '出自 Merz 对一盘真实对局的讲评。下面是程序实际的样子，棋盘上摆的就是这条变化。',
       k0: '程序', h2s: '一盘棋，一步一步讲给你听。',
-      shotcap: '真实的程序画面，同一盘棋。点一段话，棋盘就摆出来；按“听”，教练一边念，棋子一边走。',
-      k1: '思路', h2a: '把强模型缺的东西交给它。',
-      t1: '一块它看得见的棋盘', p1: '它自己看局面，自己摆棋。',
-      t2: '引擎知道的东西', p2: '它向引擎提问，再对答案推理。',
-      t3: '一道检验', p3: '它关于棋盘的说法先在棋盘上验过，每一段都标出把握有多大。',
-      k2: '教练做什么', h2b: '你自己的对局，像教练坐在棋盘前那样讲。',
-      d1: '<b>把你的一整盘棋从头讲下来</b>，按你的水平。',
-      d2: '<b>在棋局转折的地方讲深</b>，用平实的话。',
-      d3: '<b>自己动手看</b>：棋盘上走出它在试的变化。',
-      d4: '<b>回答你的问题</b>，任何局面都可以问。',
-      k3: '目前的状态', h2c: '试验阶段。',
-      s1: '教练工具。不是下棋的地方，也不是做题网站。',
-      s2: '暂无公开下载。英文、中文、俄文。',
-      tb: '浏览器试用（邀请制）',
-      tp: '它运行在邀请人自己的电脑上，只在邀请人告诉你的时间开放。',
-      door_open: '现在开着', door_shut: '现在关着',
-      credit: '棋子图形作者 Colin M.L. Burnett，<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>。',
+      shotcap: '程序的真实画面，同一盘棋。点一段讲解，棋盘就摆出对应的变化；点“听”，Merz 一边讲，棋子一边走。',
+      k1: '思路', h2a: '强模型缺什么，我们就补什么。',
+      t1: '一块看得见的棋盘', p1: '它自己看局面，自己动手摆棋。',
+      t2: '引擎的判断', p2: '它会去问引擎，再根据引擎的回答自己想明白。',
+      t3: '先核对，再开口', p3: '它关于棋盘的每一句具体说法，都先在棋盘上核对过；每一段都标出有几成把握。',
+      k2: '教练做什么', h2b: '你自己的棋，像教练坐在对面那样讲给你听。',
+      d1: '<b>把整盘棋从头到尾讲一遍</b>，深浅按你的水平来。',
+      d2: '<b>在局势转折的地方讲透</b>，话说得明白。',
+      d3: '<b>自己动手试</b>：它想试的变化，会在棋盘上走给你看。',
+      d4: '<b>回答你的问题</b>，哪个局面都可以问。',
+      k3: '目前进展', h2c: '内测阶段。',
+      s1: '这是一个教棋的工具，不是下棋平台，也不是做题网站。',
+      s2: '暂时还没有公开下载。',
+      tb: '网页版试用（凭邀请码）',
+      tp: '它运行在邀请人自己的电脑上，只在邀请人告诉你的时间段开放。',
+      door_open: '现在开放中', door_shut: '现在没开',
+      credit: '棋子图案作者 Colin M.L. Burnett，<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>。',
       board: '白方第 15 步之前的局面：f4 兵可以吃 e5',
-      shotalt: 'Grandmist：棋盘上摆着 15. fxe5 Nxb3 16. Be3 这条变化和两个箭头，右边是教练的话',
+      shotalt: 'Grandmist 程序画面：棋盘上摆着 15. fxe5 Nxb3 16. Be3 这条变化和两个箭头，右边是教练的讲解',
     },
     ru: {
       title: 'Grandmist: ИИ-тренер, который понимает вашу партию',
@@ -362,7 +360,7 @@
       d4: '<b>Отвечает на ваши вопросы</b> о любой позиции.',
       k3: 'Где мы сейчас', h2c: 'Экспериментальная версия.',
       s1: 'Инструмент для обучения. Не место для игры и не сайт с задачами.',
-      s2: 'Публичной загрузки пока нет. Английский, китайский, русский.',
+      s2: 'Публичной загрузки пока нет.',
       tb: 'Пробная версия в браузере, по приглашению',
       tp: 'Она работает на собственном компьютере организатора: открыта в те часы, которые он вам назовёт.',
       door_open: 'сейчас открыто', door_shut: 'сейчас закрыто',
@@ -400,10 +398,10 @@
     document.getElementById('board').setAttribute('aria-label', say(lang, 'board'));
     document.title = say(lang, 'title');
     document.documentElement.lang = lang;
-    for (const b of document.querySelectorAll('.lang')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+    document.querySelector('.langsel').value = lang;
     try { localStorage.setItem('grandmist-lang', lang); } catch (e) { /* storage blocked */ }
   }
-  for (const b of document.querySelectorAll('.lang')) b.onclick = () => { if (b.dataset.lang !== lang) show(b.dataset.lang, true); };
+  document.querySelector('.langsel').onchange = e => { if (e.target.value !== lang) show(e.target.value, true); };
   // The first language: the one a link asks for (?lang=zh), else the one chosen here before, else the browser's.
   let first = new URLSearchParams(location.search).get('lang') || '';
   try { first = TEXT[first] ? first : localStorage.getItem('grandmist-lang') || ''; } catch (e) { /* English */ }
