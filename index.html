@@ -414,8 +414,9 @@
     try {
       const stop = new AbortController();
       setTimeout(() => stop.abort(), 7000);
-      await fetch(document.querySelector('.trial a.go').href, { mode: 'no-cors', cache: 'no-store', signal: stop.signal });
-      open = true;
+      // only the trial's own answer counts: with the trial stopped, the tunnel still answers with an error page
+      const r = await fetch(new URL('status', document.querySelector('.trial a.go').href), { cache: 'no-store', signal: stop.signal });
+      open = r.ok && (await r.json()).open === true;
     } catch (e) { /* no answer: shut */ }
     for (const door of document.querySelectorAll('.door')) {
       door.dataset.k = open ? 'door_open' : 'door_shut';
